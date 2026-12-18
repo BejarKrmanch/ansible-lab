@@ -1,0 +1,44 @@
+- name: Grundkonfiguration av servrar
+  hosts: servrar
+  become: true
+
+  tasks:
+    - name: Uppdatera paketlistan och alla paket
+      apt:
+        update_cache: true
+        upgrade: "yes"
+
+    - name: Installera nginx
+      apt:
+        name: nginx
+        state: present
+
+    - name: Skapa användaren admin1
+      user:
+        name: admin1
+        shell: /bin/bash
+        groups: sudo
+        append: true
+        create_home: true
+        state: present
+
+    - name: Tillåt SSH
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+
+    - name: Tillåt HTTP
+      community.general.ufw:
+        rule: allow
+        port: "80"
+        proto: tcp
+
+    - name: Blockera inkommande trafik som standard
+      community.general.ufw:
+        default: deny
+        direction: incoming
+
+    - name: Slå på brandväggen
+      community.general.ufw:
+        state: enabled
